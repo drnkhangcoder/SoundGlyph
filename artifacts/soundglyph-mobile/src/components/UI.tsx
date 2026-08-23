@@ -1,16 +1,22 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { theme, font } from '@/src/theme';
 
 export function Screen({ children, scroll = true }: { children: React.ReactNode; scroll?: boolean }) {
-  const { ScrollView } = require('react-native') as typeof import('react-native');
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const contentStyle = [
+    styles.content,
+    { paddingTop: insets.top + 18, paddingBottom: insets.bottom + 32, maxWidth: width > 600 ? 560 : undefined },
+  ];
   return scroll ? (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.screen} contentContainerStyle={contentStyle} showsVerticalScrollIndicator={false}>
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.screen, styles.content]}>{children}</View>
+    <View style={[styles.screen, contentStyle]}>{children}</View>
   );
 }
 
@@ -52,6 +58,8 @@ export function AppButton({
   return (
     <Pressable
       testID={`button-${label}`}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => [styles.button, secondary && styles.buttonSecondary, compact && styles.buttonCompact, pressed && styles.pressed]}
     >
@@ -74,7 +82,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange }:
   return (
     <View style={styles.segmented}>
       {options.map((option) => (
-        <Pressable key={option.value} onPress={() => onChange(option.value)} style={[styles.segment, value === option.value && styles.segmentActive]}>
+          <Pressable key={option.value} accessibilityRole="radio" accessibilityState={{ selected: value === option.value }} accessibilityLabel={option.label} onPress={() => onChange(option.value)} style={[styles.segment, value === option.value && styles.segmentActive]}>
           <Text style={[styles.segmentText, value === option.value && styles.segmentTextActive]}>{option.label}</Text>
         </Pressable>
       ))}
@@ -94,7 +102,7 @@ export function SettingRow({ icon, label, detail, children, onPress }: { icon: k
 
 export function Toggle({ enabled, onChange }: { enabled: boolean; onChange: (enabled: boolean) => void }) {
   return (
-    <Pressable accessibilityRole="switch" accessibilityState={{ checked: enabled }} onPress={() => onChange(!enabled)} style={[styles.toggle, enabled && styles.toggleOn]}>
+    <Pressable accessibilityRole="switch" accessibilityLabel="Toggle sound preference" accessibilityState={{ checked: enabled }} onPress={() => onChange(!enabled)} style={[styles.toggle, enabled && styles.toggleOn]}>
       <View style={[styles.toggleKnob, enabled && styles.toggleKnobOn]} />
     </Pressable>
   );

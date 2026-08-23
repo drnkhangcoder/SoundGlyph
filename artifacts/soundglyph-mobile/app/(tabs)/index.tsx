@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, Href } from 'expo-router';
 import { AppButton, BrandHeader, InlineFeedback, Screen, SectionHeader, SegmentedControl, StatusBadge, uiStyles } from '@/src/components/UI';
 import { useAppState } from '@/src/state/AppState';
 import { theme, font } from '@/src/theme';
@@ -10,10 +10,10 @@ import { OperatingMode } from '@/src/types';
 export default function HomeScreen() {
   const { device, mode, setMode, toggleConnection, feedback, showFeedback, clearFeedback } = useAppState();
   const quick = [
-    { label: 'People', icon: 'users' as const, route: '/people', detail: 'Priority names' },
-    { label: 'Display', icon: 'eye' as const, route: '/display', detail: 'Glance settings' },
-    { label: 'Sounds', icon: 'volume-2' as const, route: '/sounds', detail: 'Important sounds' },
-    { label: 'Device', icon: 'cpu' as const, route: '/device', detail: 'Diagnostics' },
+    { label: 'People', icon: 'users' as const, route: '/people' as Href, detail: 'Priority names' },
+    { label: 'Display', icon: 'eye' as const, route: '/display' as Href, detail: 'Glance settings' },
+    { label: 'Sounds', icon: 'volume-2' as const, route: '/sounds' as Href, detail: 'Important sounds' },
+    { label: 'Device', icon: 'cpu' as const, route: '/device' as Href, detail: 'Diagnostics' },
   ];
   return (
     <Screen>

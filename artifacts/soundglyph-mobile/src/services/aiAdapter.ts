@@ -1,5 +1,16 @@
+import { GlyphMessage } from '@/src/types';
+
+export interface SoundGlyphAIAdapter {
+  subscribe(listener: (message: GlyphMessage) => void): () => void;
+}
+
 /**
- * The production AI engine will later emit GlyphMessage objects.
- * No AI inference is implemented here.
+ * Development-only adapter used as a boundary for future AI output.
+ * The Live screen currently uses local mock data directly so this adapter
+ * intentionally emits nothing and performs no inference.
  */
-export {};
+export class MockAIAdapter implements SoundGlyphAIAdapter {
+  subscribe(_listener: (message: GlyphMessage) => void): () => void {
+    return () => undefined;
+  }
+}

@@ -1,0 +1,533 @@
+SOUNDGLYPH — CODEX PROMPT #01
+AUDIT + STABILIZE + PRODUCTION ARCHITECTURE HANDOFF
+Version: 1.0
+
+PROJECT CONTEXT
+SoundGlyph is a mobile companion app for assistive glasses.
+
+The current codebase was generated in Replit using:
+- React Native
+- Expo
+- TypeScript
+
+The UI/UX prototype is already complete enough to preserve.
+
+Your role:
+You are now the MAIN ENGINEER for the SoundGlyph app codebase.
+
+Replit was used to create the initial UI/UX and mobile foundation.
+Claude Code will later act as reviewer for difficult architecture, bugs, performance, and security.
+GitHub is the source of truth.
+
+IMPORTANT:
+Do NOT rebuild the app from scratch.
+Do NOT redesign the UI unless required to fix a real usability or implementation defect.
+Preserve the existing visual direction and interaction model.
+
+==================================================
+GOAL
+==================================================
+
+This milestone has THREE main jobs:
+
+1. Audit and stabilize the current Replit-generated React Native / Expo codebase.
+2. Convert the prototype structure into a clean production-ready application architecture.
+3. Prepare strict integration boundaries for future AI and BLE work WITHOUT implementing real AI or BLE yet.
+
+STOP after these goals are complete.
+
+==================================================
+TASK 1 — FULL CODEBASE AUDIT + STABILIZATION
+==================================================
+
+First inspect the existing project before changing files.
+
+Audit:
+
+- Expo configuration
+- React Native structure
+- Expo Router/navigation
+- TypeScript configuration
+- dependency health
+- component organization
+- shared state
+- mock data
+- screen routing
+- UI consistency
+- accessibility
+- runtime warnings
+- duplicated logic
+- stale/unused imports
+- dead code
+- unsafe any types
+- browser-only code accidentally used in mobile
+- hard-coded assumptions
+- alert() usage
+- window/document/localStorage usage
+- platform-incompatible code
+
+Preserve the existing six MVP screens:
+
+1. Home
+2. Live
+3. People
+4. Display
+5. Sounds
+6. Device
+
+Preserve EXACTLY FIVE primary bottom-navigation destinations:
+
+- Home
+- Live
+- People
+- Display
+- Device
+
+Sounds must remain a real screen but NOT a bottom-navigation tab.
+
+Sounds must remain accessible from:
+- Home
+- Device
+
+Verify and fix if necessary:
+
+- Home → Live
+- Home → People
+- Home → Display
+- Home → Sounds
+- Home → Device
+- Device → Sounds
+- bottom-nav active states
+- Android back behavior
+- safe-area handling
+- mobile keyboard behavior where inputs exist
+
+Do not convert the project to a web-only stack.
+
+==================================================
+TASK 2 — SHARED STATE + DOMAIN TYPES
+==================================================
+
+Audit the existing shared state.
+
+There must be one coherent source of truth for prototype state.
+
+At minimum:
+
+DEVICE
+- connected
+- device name
+- battery
+- firmware version
+- device ID
+- RSSI placeholder
+- latency placeholder
+
+OPERATING MODE
+- "smartphone"
+- "standalone"
+
+DISPLAY SETTINGS
+- text size
+- position
+- emote intensity
+- information style
+
+PEOPLE
+- name
+- optional nickname
+- priority
+
+People priority may ONLY be:
+- "normal"
+- "high"
+
+SOUND PREFERENCES
+- sound id
+- label
+- enabled
+
+CURRENT GLYPH
+- currently simulated GlyphMessage
+
+Requirements:
+
+- Home and Device must always agree about connection status.
+- Repeated state logic should not exist independently on multiple screens.
+- Keep state in-memory for now.
+- Do NOT add backend persistence.
+- Do NOT add Supabase yet.
+- Do NOT add authentication yet.
+
+Create or normalize explicit TypeScript types for:
+
+- OperatingMode
+- SoundGlyphDevice
+- PriorityPerson
+- SoundPreference
+- DisplaySettings
+
+Preserve the central AI/App boundary EXACTLY equivalent to:
+
+type GlyphMessage = {
+  id: string;
+  text?: string;
+  icon?: string;
+  priority: "low" | "normal" | "high" | "critical";
+  durationMs: number;
+  confidence?: number;
+  timestamp: number;
+  target?: "display" | "alert";
+};
+
+Do NOT casually change GlyphMessage.
+
+==================================================
+TASK 3 — PRODUCTION-FRIENDLY APP ARCHITECTURE
+==================================================
+
+Refactor only where justified.
+
+A preferred responsibility structure is conceptually:
+
+app/
+  routes/screens/navigation
+
+src/
+  components/
+  features/
+  state/
+  types/
+  data/
+  services/
+  hooks/
+  theme/
+  utils/
+
+Do NOT reorganize files simply for aesthetics.
+Only move files when it meaningfully improves maintainability.
+
+Goals:
+
+- screens remain relatively thin;
+- reusable UI stays reusable;
+- mock data is not embedded inside large screen files;
+- domain types are centralized;
+- transport and AI integration boundaries are isolated;
+- platform-specific behavior is isolated;
+- no circular dependencies;
+- no giant global context containing unrelated implementation details if a cleaner structure is warranted.
+
+Preserve UI appearance as closely as possible.
+
+==================================================
+TASK 4 — DEFINE AI INTEGRATION BOUNDARY
+==================================================
+
+The SoundGlyph AI engine is developed separately.
+
+DO NOT implement the AI.
+
+Create a clean adapter/interface boundary for future integration.
+
+Example concept:
+
+interface SoundGlyphAIAdapter {
+  subscribe(listener: (message: GlyphMessage) => void): () => void;
+}
+
+The exact file organization is your decision, but the design must achieve:
+
+AI Engine
+   ↓
+GlyphMessage
+   ↓
+App message handling layer
+   ↓
+future BLE transport
+
+Requirements:
+
+- App UI must not know which AI model is used.
+- No YAMNet code.
+- No speech recognition.
+- No LLM calls.
+- No microphone capture.
+- No camera processing.
+- No cloud AI calls.
+
+Create a mock adapter ONLY if needed to keep Live simulation functioning.
+
+Mock implementation must be clearly labeled as development/prototype-only.
+
+==================================================
+TASK 5 — DEFINE BLE TRANSPORT BOUNDARY
+==================================================
+
+DO NOT implement real BLE yet.
+
+Create a transport contract suitable for later native implementation.
+
+Conceptually support future operations such as:
+
+- connect
+- disconnect
+- connection state
+- send GlyphMessage/display payload
+- ping
+- device telemetry
+- battery update
+- error event
+
+Requirements:
+
+- no Bluetooth permission request yet;
+- no BLE scanning yet;
+- no react-native-ble-plx integration yet unless it is ALREADY present and only needs cleanup;
+- no Web Bluetooth;
+- no invented Service UUID;
+- no invented TX UUID;
+- no invented RX UUID;
+- no invented GATT contract.
+
+Document clearly:
+
+"Real BLE transport will be implemented only after the SoundGlyph firmware team confirms the BLE service, characteristics, MTU/fragmentation behavior, and acknowledgement policy."
+
+The rest of the app must depend on the transport interface, not future BLE-library details.
+
+==================================================
+TASK 6 — MESSAGE DELIVERY / QUEUE DESIGN
+==================================================
+
+Prepare a small app-side message delivery layer for GlyphMessage.
+
+Do NOT overengineer it.
+
+It should be architecturally ready to later support:
+
+- priority ordering
+- replacing stale low-priority messages
+- preserving critical alerts
+- message duration
+- latency timestamps
+- sending through future BLE transport
+
+For THIS milestone:
+
+- mock/simulated messages may still render locally;
+- do not build real realtime transport;
+- do not add a complex queue engine unless current code genuinely requires one.
+
+Document any assumptions.
+
+==================================================
+TASK 7 — UI/UX REGRESSION PASS
+==================================================
+
+Preserve the approved visual direction:
+
+- dark-first
+- calm teal/cyan accent
+- assistive-tech
+- premium but restrained
+- highly readable
+- no cyberpunk
+- no marketing hero imagery
+
+Verify:
+
+HOME
+- connection state
+- mode selector
+- Start Conversation
+- quick access
+
+LIVE
+- Glyph preview
+- priority
+- confidence
+- latency
+- simulation
+
+PEOPLE
+- add
+- remove
+- Normal/High
+- neutral avatar/initials
+
+DISPLAY
+- text size
+- position
+- emote intensity
+- text only
+- icon only
+- text + icon
+
+SOUNDS
+- toggles work
+
+DEVICE
+- shared connection state
+- mock Test Display feedback
+- mock Ping/Diagnostics
+- Sounds navigation
+
+Do not replace functioning custom UI with a generic component library merely for code cleanliness.
+
+==================================================
+TASK 8 — ACCESSIBILITY + MOBILE SAFETY
+==================================================
+
+Check:
+
+- safe areas
+- minimum touch targets
+- readable contrast
+- screen-reader labels for icon-only controls
+- toggle accessibility labels
+- text scaling tolerance
+- keyboard avoidance where text inputs exist
+- no color-only status indication
+- no clipped navigation labels
+- no horizontal overflow-like behavior in native layout
+- no obvious problems on compact phones
+
+Test at representative mobile widths / devices if the environment supports preview:
+- compact Android phone
+- typical iPhone size
+- larger phone
+
+==================================================
+TASK 9 — VALIDATION
+==================================================
+
+Inspect package.json before choosing commands.
+
+Run the ACTUAL available checks.
+
+At minimum, where configured:
+
+- TypeScript validation
+- lint
+- Expo project check / doctor if appropriate
+- tests if they exist
+
+Run a real app/dev validation sufficient to confirm the app boots.
+
+Do not claim a check passed unless it actually ran.
+
+If no test/lint script exists:
+report that fact exactly.
+
+Fix errors introduced or exposed during this audit when they are within scope.
+
+Do NOT suppress real errors using:
+- ts-ignore
+- eslint-disable everywhere
+- unsafe any
+unless absolutely necessary and explicitly documented.
+
+==================================================
+STRICT OUT OF SCOPE
+==================================================
+
+DO NOT implement:
+
+- real AI
+- YAMNet
+- speech recognition
+- microphone recording
+- LLM
+- camera AI
+- face recognition
+- real BLE
+- BLE scanning
+- BLE permissions
+- BLE UUIDs
+- GATT services
+- firmware protocol
+- Supabase
+- backend
+- authentication
+- login
+- accounts
+- cloud database
+- payment
+- subscriptions
+- analytics
+- OTA firmware
+- push notifications
+- maps
+- AR
+- social features
+
+Do NOT begin the next milestone automatically.
+
+==================================================
+ACCEPTANCE CRITERIA
+==================================================
+
+This milestone is complete ONLY when:
+
+[ ] Existing Replit UI is preserved
+[ ] Expo + React Native architecture remains intact
+[ ] Exactly six screens remain
+[ ] Exactly five bottom nav destinations remain
+[ ] Sounds is not a bottom-nav item
+[ ] Navigation is fully native/mobile appropriate
+[ ] Shared state has one coherent source of truth
+[ ] Home/Device connection state agrees
+[ ] Operating mode type is stable
+[ ] People only uses normal/high
+[ ] GlyphMessage type is preserved
+[ ] AI integration interface exists
+[ ] BLE transport interface exists
+[ ] No fake BLE UUIDs/GATT values exist
+[ ] No real BLE is implemented
+[ ] No real AI is implemented
+[ ] Message delivery boundary is documented/structured
+[ ] Display interactions still work
+[ ] People interactions still work
+[ ] Sound toggles still work
+[ ] Live mock simulation still works
+[ ] Test Display remains mock/in-app
+[ ] Ping remains mock/in-app
+[ ] Accessibility review completed
+[ ] TypeScript validation actually passes
+[ ] Configured lint result is reported truthfully
+[ ] App boots successfully
+[ ] No backend/auth/Supabase added
+[ ] No unrelated feature work performed
+
+==================================================
+FINAL REPORT FORMAT
+==================================================
+
+At completion report:
+
+1. Initial problems found.
+2. Files changed.
+3. Files added.
+4. Files removed, if any, with reason.
+5. Architecture after stabilization.
+6. Shared state design.
+7. AI adapter/interface location.
+8. BLE transport interface location.
+9. GlyphMessage location.
+10. Navigation verification.
+11. UI regression result.
+12. Accessibility findings/fixes.
+13. Exact commands run.
+14. Exact TypeScript result.
+15. Exact lint result.
+16. Exact Expo/runtime validation result.
+17. Remaining known issues.
+18. Recommended next milestone.
+19. Codex assessment:
+    "READY FOR CLAUDE REVIEW: YES/NO"
+    with a factual explanation.
+
+Do not start BLE, auth, backend, AI, or Supabase after this report.
+
+STOP.
