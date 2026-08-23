@@ -1,0 +1,747 @@
+SOUNDGLYPH — REPLIT PROMPT #01
+MOBILE UI FOUNDATION + INTERACTIVE PROTOTYPE
+Version: 1.0
+
+PROJECT ROLE
+You are building the first real mobile application foundation for SoundGlyph.
+
+Replit's role in this milestone:
+- create the mobile UI/UX foundation;
+- create the interactive prototype;
+- establish clean React Native structure;
+- keep the project easy for Codex to continue later.
+
+Codex will later become the main production engineer.
+Claude Code will later review architecture, bugs, performance, and security.
+GitHub will be the source of truth.
+
+IMPORTANT:
+Do NOT implement production AI, BLE, backend, Supabase, authentication, camera processing, or firmware integration in this milestone.
+
+==================================================
+0. REQUIRED STACK
+==================================================
+
+Use:
+
+- React Native
+- Expo
+- TypeScript
+- Expo Router if appropriate for the generated Expo project
+
+Do NOT build this as a browser-only React/Vite app.
+
+This is a mobile app intended to later support:
+- iPhone
+- Android
+- native Bluetooth Low Energy integration
+
+The current milestone does NOT implement BLE yet.
+
+If the Replit workspace is empty:
+- initialize a clean Expo + React Native + TypeScript project.
+
+If a suitable Expo project already exists:
+- preserve the existing stack and structure;
+- do not unnecessarily recreate the project.
+
+Do NOT add Supabase in Prompt #01.
+
+==================================================
+1. PRODUCT CONTEXT
+==================================================
+
+SoundGlyph is a companion app for assistive glasses.
+
+SoundGlyph is NOT a general-purpose smart-glasses super-app.
+
+Its purpose is to help the user:
+- see glasses connection/device status;
+- choose Smartphone Mode or Standalone Mode;
+- preview short glanceable information intended for the glasses;
+- configure priority names/people;
+- configure display appearance;
+- select important environmental sound categories;
+- access device diagnostics/settings.
+
+The AI engine is being developed separately.
+The app must remain independent of the specific AI model.
+
+Future architecture concept:
+
+AI Engine
+    ↓
+GlyphMessage
+    ↓
+SoundGlyph App
+    ↓
+BLE Transport
+    ↓
+SoundGlyph Glasses
+
+In Prompt #01, only the App UI and mock state exist.
+
+==================================================
+2. VISUAL DIRECTION
+==================================================
+
+Design personality:
+
+- dark-first;
+- calm;
+- premium;
+- assistive;
+- technical;
+- highly readable;
+- modern;
+- minimal;
+- fast to understand;
+- not cyberpunk;
+- not gaming UI;
+- not a generic enterprise dashboard.
+
+Use:
+- near-black layered backgrounds;
+- dark graphite surfaces;
+- soft teal/cyan accent;
+- subtle borders;
+- moderate rounded corners;
+- generous spacing;
+- readable typography;
+- consistent iconography.
+
+Avoid:
+- excessive gradients;
+- neon glow;
+- giant hero graphics;
+- stock photography;
+- glassmorphism overload;
+- decorative marketing sections;
+- unnecessary animations.
+
+Brand treatment:
+- simple SoundGlyph wordmark/text;
+- minimal abstract mark if useful;
+- no marketing hero image.
+
+Accessibility:
+- large touch targets;
+- strong contrast;
+- visible pressed/focus states where applicable;
+- status must never be represented by color alone;
+- Connected / Disconnected / Warning must include text + icon;
+- layouts should tolerate larger system text reasonably well.
+
+==================================================
+3. TASK A — DESIGN SYSTEM + REUSABLE UI KIT
+==================================================
+
+Create centralized design tokens.
+
+Suggested categories:
+- background
+- surfacePrimary
+- surfaceSecondary
+- surfaceElevated
+- border
+- textPrimary
+- textSecondary
+- textMuted
+- accent
+- accentSoft
+- success
+- warning
+- danger
+
+Create reusable components where useful:
+
+- AppButton
+- SegmentedControl
+- StatusBadge
+- DeviceStatusCard
+- SettingRow
+- ToggleRow
+- SectionHeader
+- BottomNavigation
+- DisplayPreview
+- InlineFeedback / Toast-like component
+- QuickAccessCard
+
+Do not create a huge design-system framework.
+Keep components small and practical.
+
+Use one consistent icon library already available in the Expo ecosystem/project.
+Do not install multiple overlapping icon libraries.
+
+==================================================
+4. TASK B — APP NAVIGATION
+==================================================
+
+There must be EXACTLY SIX real screens/routes:
+
+1. Home
+2. Live
+3. People
+4. Display
+5. Sounds
+6. Device
+
+There must be EXACTLY FIVE primary bottom-navigation destinations:
+
+- Home
+- Live
+- People
+- Display
+- Device
+
+IMPORTANT:
+Sounds MUST NOT be a sixth bottom-navigation tab.
+
+Sounds must still be a real screen and must be accessible from:
+- Home quick access;
+- Device screen.
+
+Navigation must be native/mobile navigation through Expo Router or the selected React Native navigation solution.
+
+Do NOT use:
+- window.location.href
+- browser-only routing
+- full page reload patterns
+
+==================================================
+5. TASK C — BUILD THE SIX MVP SCREENS
+==================================================
+
+-------------------------
+SCREEN 1 — HOME
+-------------------------
+
+Purpose:
+Give the user an immediate overview.
+
+Include:
+
+- SoundGlyph brand/header
+- short subtitle such as:
+  "See what matters."
+- Device Status Card
+- device name
+- Connected / Disconnected mock state
+- battery percentage when connected
+- optional mock last-latency chip when connected
+- Smartphone / Standalone segmented selector
+- primary "Start Conversation" button
+- "Connect Glasses" action when disconnected
+- quick access cards:
+  - People
+  - Display
+  - Sounds
+  - Device
+
+Behavior:
+- Start Conversation navigates to Live.
+- Connect Glasses updates shared mock connection state.
+- Home must immediately reflect Device screen connection changes.
+
+Do NOT turn Home into a large analytics dashboard.
+
+-------------------------
+SCREEN 2 — LIVE
+-------------------------
+
+Purpose:
+Preview the compact information that may later be sent to the glasses.
+
+Include:
+
+- Preview / Live-style state badge
+- large Glasses Preview panel
+- current mock GlyphMessage
+- priority
+- simulated confidence
+- simulated app/display latency
+- "Simulate AI Output" button
+
+Mock examples:
+
+- calendar icon + "Tomorrow · 08:00 · Meeting"
+- doorbell alert
+- alarm alert
+- person/name attention event
+
+The simulate button should cycle through several mock events.
+
+Do NOT implement:
+- microphone
+- recording
+- speech-to-text
+- sound recognition
+- YAMNet
+- LLM calls
+- camera
+- realtime AI
+
+-------------------------
+SCREEN 3 — PEOPLE
+-------------------------
+
+Purpose:
+Manage names/nicknames that may receive higher priority later.
+
+Data model for this UI:
+
+priority may ONLY be:
+- "normal"
+- "high"
+
+Include:
+- neutral initials avatar
+- name
+- optional nickname
+- Normal / High selector
+- add person
+- remove person
+- edit if easy and clean
+
+New people default to:
+"normal"
+
+Do NOT add:
+- face recognition
+- real contact sync
+- profile photos by default
+- identity recognition
+
+-------------------------
+SCREEN 4 — DISPLAY
+-------------------------
+
+Purpose:
+Configure how information should appear on the glasses.
+
+Controls:
+
+TEXT SIZE
+- Small
+- Medium
+- Large
+
+POSITION
+- Top
+- Center
+- Bottom
+
+EMOTE INTENSITY
+- Off
+- Low
+- Medium
+- High
+
+INFORMATION STYLE
+- Text only
+- Icon only
+- Text + Icon
+
+Requirements:
+
+- large preview panel;
+- preview updates immediately;
+- Text only hides icon;
+- Icon only hides text;
+- Text + Icon shows both;
+- Emote intensity changes icon/emote prominence only;
+- Emote intensity must NOT accidentally hide important text;
+- Position must visibly move preview content;
+- text size must visibly change preview text.
+
+Use glanceable content only.
+No paragraphs in glasses preview.
+
+-------------------------
+SCREEN 5 — SOUNDS
+-------------------------
+
+Purpose:
+Preference UI for important environmental sounds.
+
+Create toggles for:
+
+- Alarm
+- Siren
+- Vehicle horn
+- Doorbell
+- Knock
+- Baby crying
+- Phone ringing
+- Dog barking
+
+Each row:
+- icon
+- label
+- toggle
+- accessible touch target
+
+This is preference UI only.
+
+Do NOT implement real sound recognition.
+
+-------------------------
+SCREEN 6 — DEVICE
+-------------------------
+
+Purpose:
+Mock glasses management and diagnostics.
+
+Include:
+
+- device name
+- connection status
+- battery
+- firmware version
+- device ID
+- RSSI placeholder
+- last latency placeholder
+
+Actions:
+
+- Connect / Disconnect
+- Test Display
+- Ping / Diagnostics
+- open Sounds preferences
+
+Requirements:
+
+- Connect/Disconnect updates shared app state.
+- Home and Device must always agree.
+- Test Display uses in-app mock feedback.
+- Ping/Diagnostics shows an in-app simulated result.
+- Do NOT use browser alert().
+- Sounds action navigates to Sounds screen.
+
+Do NOT:
+- implement BLE;
+- request Bluetooth permissions;
+- invent UUIDs;
+- invent GATT services;
+- implement firmware protocol.
+
+==================================================
+6. TASK D — SHARED MOCK STATE
+==================================================
+
+Create a lightweight shared in-memory state layer.
+
+Use:
+- React Context,
+or
+- another small state solution already present in the project.
+
+Do NOT install a heavy state library only for this prototype.
+
+Shared state domains:
+
+1. Device
+- connected
+- device data
+- battery
+- mock latency
+
+2. Operating mode
+- "smartphone"
+- "standalone"
+
+3. Display settings
+
+4. People
+
+5. Sound preferences
+
+6. Current simulated GlyphMessage
+
+No persistence in Prompt #01.
+
+Do NOT use:
+- localStorage
+- AsyncStorage
+- database
+- Supabase
+- cloud state
+
+Reset on app reload is acceptable.
+
+==================================================
+7. TASK E — CENTRAL TYPES
+==================================================
+
+Create explicit TypeScript types/interfaces for:
+
+- SoundGlyphDevice
+- PriorityPerson
+- SoundPreference
+- DisplaySettings
+- OperatingMode
+
+OperatingMode values:
+- "smartphone"
+- "standalone"
+
+People priority values:
+- "normal"
+- "high"
+
+Create the central GlyphMessage type EXACTLY equivalent to:
+
+type GlyphMessage = {
+  id: string;
+  text?: string;
+  icon?: string;
+  priority: "low" | "normal" | "high" | "critical";
+  durationMs: number;
+  confidence?: number;
+  timestamp: number;
+  target?: "display" | "alert";
+};
+
+Do NOT casually change the GlyphMessage structure.
+
+This type is the future boundary between the AI team and the app team.
+
+==================================================
+8. TASK F — PROJECT STRUCTURE
+==================================================
+
+Keep responsibilities clearly separated.
+
+A reasonable structure is:
+
+app/
+  routes/screens
+
+src/
+  components/
+  state/
+  data/
+  types/
+  services/
+  theme/
+
+Exact Expo Router structure may vary.
+
+Requirements:
+
+- screen UI should not contain huge mock datasets;
+- mock data should be separated;
+- shared types should be centralized;
+- shared state should be centralized;
+- services folder may contain minimal placeholders only.
+
+Create minimal placeholders if useful:
+
+aiAdapter.ts
+
+Document:
+"The production AI engine will later emit GlyphMessage objects. No AI inference is implemented here."
+
+bleTransport.ts
+
+Document:
+"Real BLE transport will be implemented later by Codex after the firmware BLE contract and GATT UUIDs are confirmed."
+
+DO NOT implement the services.
+
+Never invent BLE UUIDs.
+
+==================================================
+9. TASK G — FUNCTIONAL MOCK INTERACTIONS
+==================================================
+
+These interactions must actually work:
+
+1. Home loads.
+2. Smartphone is selected initially.
+3. Smartphone ↔ Standalone switch works.
+4. Home Connect Glasses updates shared connected state.
+5. Device Connect/Disconnect updates same shared state.
+6. Home immediately reflects Device connection state.
+7. Start Conversation opens Live.
+8. Live cycles mock GlyphMessages.
+9. People add works.
+10. People remove works.
+11. People Normal/High priority changes work.
+12. Display Text Size affects preview.
+13. Display Position affects preview.
+14. Display Emote Intensity affects icon/emote.
+15. Display Information Style:
+    - Text only
+    - Icon only
+    - Text + Icon
+    all visibly work.
+16. Sound toggles work.
+17. Home → Sounds works.
+18. Device → Sounds works.
+19. Test Display gives in-app mock feedback.
+20. Ping/Diagnostics gives an in-app simulated result.
+21. Bottom navigation works across all five primary screens.
+
+==================================================
+10. GITHUB / SOURCE CONTROL RULE
+==================================================
+
+GitHub is the future source of truth.
+
+If this Replit project is already connected to GitHub:
+- preserve the repository;
+- do not rewrite unrelated history;
+- do not create unnecessary branches unless the platform workflow requires it.
+
+Do NOT commit:
+- API keys
+- tokens
+- secrets
+- .env values
+
+Prompt #01 should not require secrets.
+
+==================================================
+11. STRICT OUT OF SCOPE
+==================================================
+
+DO NOT implement any of these:
+
+- real AI
+- AI model integration
+- microphone recording
+- speech-to-text
+- sound classification
+- YAMNet
+- LLM
+- real Bluetooth
+- BLE scanning
+- BLE pairing
+- Web Bluetooth
+- GATT
+- BLE UUIDs
+- firmware communication
+- camera
+- face recognition
+- identity recognition
+- AR
+- maps/navigation
+- chatbot
+- social feed
+- Supabase
+- backend
+- authentication
+- login
+- accounts
+- database
+- cloud storage
+- analytics
+- payments
+- subscriptions
+- OTA firmware
+- push notifications
+
+Do not add "helpful" features outside scope.
+
+==================================================
+12. QA REQUIREMENTS
+==================================================
+
+Before declaring Prompt #01 complete:
+
+Run the actual project checks available.
+
+At minimum:
+- TypeScript check
+- Expo/React Native project validation if available
+- lint if configured
+
+Do not claim a command passed if you did not run it.
+
+Test important screen sizes approximately equivalent to:
+
+- compact Android phone ~360 px width
+- typical mobile ~390 px
+- larger phone ~430 px
+
+Also inspect one wider web/native preview if available.
+
+Check:
+
+- no horizontal overflow;
+- bottom navigation fits;
+- buttons are not clipped;
+- People rows remain usable;
+- Device action layout remains usable;
+- long device names do not break the UI;
+- display preview remains readable;
+- larger text does not obviously overlap;
+- Sounds is not in bottom navigation;
+- exactly five bottom navigation destinations exist.
+
+==================================================
+13. ACCEPTANCE CRITERIA
+==================================================
+
+Prompt #01 is complete ONLY when:
+
+[ ] Expo + React Native + TypeScript project works
+[ ] Dark-first SoundGlyph visual system exists
+[ ] Exactly 6 screens exist
+[ ] Exactly 5 bottom navigation items exist
+[ ] Bottom nav = Home, Live, People, Display, Device
+[ ] Sounds is NOT in bottom navigation
+[ ] Sounds reachable from Home
+[ ] Sounds reachable from Device
+[ ] Shared mock state exists
+[ ] Home and Device connection state always agree
+[ ] Smartphone mode selected initially
+[ ] Smartphone/Standalone switching works
+[ ] Start Conversation opens Live
+[ ] Live mock GlyphMessage simulation works
+[ ] People add/remove works
+[ ] People priority only Normal/High
+[ ] Display preview responds to all settings
+[ ] Sounds toggles work
+[ ] Test Display mock feedback works
+[ ] Ping/Diagnostics mock result works
+[ ] GlyphMessage central type exists
+[ ] Mock data separated from screens
+[ ] No AI implementation
+[ ] No BLE implementation
+[ ] No invented UUID/GATT
+[ ] No Supabase
+[ ] No backend
+[ ] No auth
+[ ] No browser alert() used for normal app interactions
+[ ] No browser-only navigation patterns
+[ ] TypeScript validation passes
+[ ] Actual configured lint/check result is reported honestly
+[ ] Responsive mobile QA performed
+
+==================================================
+14. FINAL REPORT
+==================================================
+
+When complete, report:
+
+1. Project stack actually used.
+2. Screens created.
+3. Navigation structure.
+4. Shared state architecture.
+5. UI components created.
+6. Type files created.
+7. Mock data created.
+8. Placeholder service files created.
+9. Functional interactions verified.
+10. Mobile widths tested.
+11. Exact validation/lint commands run.
+12. Exact results.
+13. Known remaining issues.
+14. Whether Prompt #01 is ready for Codex handoff:
+    YES or NO, with a factual reason.
+
+Do NOT begin BLE, AI, backend, or Supabase work after finishing.
+
+STOP after Prompt #01.

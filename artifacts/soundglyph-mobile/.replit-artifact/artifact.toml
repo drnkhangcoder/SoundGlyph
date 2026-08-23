@@ -1,0 +1,24 @@
+kind = "mobile"
+previewPath = "/"
+title = "SoundGlyph Mobile"
+description = "A dark-first mobile companion prototype for assistive glasses, letting users preview glanceable sound information, manage priorities, configure display preferences, and inspect mock device status."
+version = "1.0.0"
+id = "artifacts/soundglyph-mobile"
+router = "expo-domain"
+
+[[services]]
+name = "expo"
+ensurePreviewReachable = "/status"
+paths = [ "/" ]
+localPort = 23534
+
+[services.development]
+run = "pnpm --filter @workspace/soundglyph-mobile run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/soundglyph-mobile", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/soundglyph-mobile", "run", "serve" ]
+
+[services.env]
+PORT = "23534"
+BASE_PATH = "/"
