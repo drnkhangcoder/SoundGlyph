@@ -5,7 +5,7 @@ import { theme, font } from '@/src/theme';
 import { useAuthState } from '@/src/state/AuthState';
 
 export function GoogleSignInButton() {
-  const { firebaseConfigured, signInWithGoogle, authError, clearAuthError } = useAuthState();
+  const { firebaseConfigured, signInWithGoogle, clearAuthError } = useAuthState();
   const [request, response, promptAsync] = Google.useAuthRequest({
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
@@ -18,7 +18,6 @@ export function GoogleSignInButton() {
     if (!response) return;
     if (response.type === 'cancel' || response.type === 'dismiss') {
       setLoading(false);
-      setLocalError(null);
       return;
     }
     if (response.type === 'error') {
@@ -33,45 +32,42 @@ export function GoogleSignInButton() {
         setLocalError('Google did not return a sign-in token. Please check your OAuth setup.');
         return;
       }
-      signInWithGoogle(idToken)
-        .catch(() => undefined)
-        .finally(() => setLoading(false));
+      signInWithGoogle(idToken).catch(() => undefined).finally(() => setLoading(false));
     }
   }, [response, signInWithGoogle]);
 
   const disabled = !firebaseConfigured || !request || loading;
   return (
-    <Pressable
-      testID="button-google-sign-in"
-      accessibilityRole="button"
-      accessibilityLabel="Continue with Google"
-      accessibilityState={{ disabled: disabled || undefined, busy: loading }}
-      disabled={disabled}
-      onPress={() => {
-        clearAuthError();
-        setLocalError(null);
-        setLoading(true);
-        promptAsync().catch(() => {
-          setLoading(false);
-          setLocalError('Google sign-in could not open. Please try again.');
-        });
-      }}
-      style={({ pressed }) => [styles.button, disabled && styles.disabled, pressed && styles.pressed]}
-    >
-      {loading ? <ActivityIndicator size="small" color={theme.colors.text} /> : <Text style={styles.google}>G</Text>}
-      <Text style={styles.text}>{loading ? 'Connecting…' : 'Continue with Google'}</Text>
-    </Pressable>
+    <>
+      <Pressable
+        testID="button-google-sign-in"
+        accessibilityRole="button"
+        accessibilityLabel="Continue with Google"
+        accessibilityState={{ disabled, busy: loading }}
+        disabled={disabled}
+        onPress={() => {
+          clearAuthError();
+          setLocalError(null);
+          setLoading(true);
+          promptAsync().catch(() => {
+            setLoading(false);
+            setLocalError('Google sign-in could not open. Please try again.');
+          });
+        }}
+        style={({ pressed }) => [styles.button, disabled && styles.disabled, pressed && styles.pressed]}
+      >
+        {loading ? <ActivityIndicator size="small" color={theme.colors.text} /> : <Text style={styles.google}>G</Text>}
+        <Text style={styles.text}>{loading ? 'Connecting…' : 'Continue with Google'}</Text>
+      </Pressable>
+      {localError ? <Text accessibilityRole="alert" onPress={() => setLocalError(null)} style={styles.error}>{localError}</Text> : null}
+    </>
   );
 }
 
 export function GoogleAuthError({ onDismiss }: { onDismiss: () => void }) {
   const { authError } = useAuthState();
-  const [localError, setLocalError] = useState<string | null>(null);
-  useEffect(() => {
-    setLocalError(null);
-  }, [authError]);
-  if (!authError && !localError) return null;
-  return <Text accessibilityRole="alert" onPress={() => { setLocalError(null); onDismiss(); }} style={styles.error}>{authError || localError}</Text>;
+  if (!authError) return null;
+  return <Text accessibilityRole="alert" onPress={onDismiss} style={styles.error}>{authError}</Text>;
 }
 
 const styles = StyleSheet.create({

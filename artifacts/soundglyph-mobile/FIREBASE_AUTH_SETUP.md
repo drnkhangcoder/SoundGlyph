@@ -71,6 +71,8 @@ These values are read at build time. Do not paste private service-account keys, 
 
 After changing Expo public environment variables, restart the Expo workflow so Metro receives the new values. Native app identifier, OAuth client, or native configuration changes require a fresh development build; reloading an existing app binary is not enough.
 
+Firebase Auth currently uses memory-only persistence in the native Expo client because the installed Firebase package does not expose a supported React Native persistence adapter from `firebase/auth`. Guest mode persists locally with AsyncStorage, but an authenticated Firebase session will need to be restored by signing in again after a native app restart until a compatible adapter is introduced.
+
 ## 9. Expo Go versus development build
 
 The auth UI and Firebase client foundation can load in Expo Go. Real native Google sign-in should be verified in a development build or standalone build because iOS/Android OAuth client configuration, bundle/package identity, and redirect behavior need to match the installed native app.

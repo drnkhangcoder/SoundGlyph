@@ -1,16 +1,15 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import {
   Auth,
   GoogleAuthProvider,
   User,
   getAuth,
+  inMemoryPersistence,
   initializeAuth,
   onAuthStateChanged,
   signInWithCredential,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
-import { getReactNativePersistence } from 'firebase/auth/react-native';
 import { getFirebaseApp, hasFirebaseConfig } from '@/src/services/firebase/config';
 
 export const GUEST_SESSION_KEY = 'soundglyph.guest-session';
@@ -22,10 +21,14 @@ export function getFirebaseAuth(): Auth | null {
   if (authInstance) return authInstance;
   const app = getFirebaseApp();
   if (!app) return null;
-  authInstance =
-    Platform.OS === 'web'
-      ? getAuth(app)
-      : initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
+  if (Platform.OS === 'web') {
+    authInstance = getAuth(app);
+  } else {
+    // Firebase 11.10.0 does not expose the React Native persistence adapter
+    // from its public firebase/auth entrypoint. Use memory-only auth until a
+    // supported Expo-compatible adapter is selected.
+    authInstance = initializeAuth(app, { persistence: inMemoryPersistence });
+  }
   return authInstance;
 }
 
