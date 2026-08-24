@@ -14,6 +14,10 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { AppStateProvider } from '@/src/state/AppState';
+import { AuthStateProvider, useAuthState } from '@/src/state/AuthState';
+import { Redirect, useSegments } from 'expo-router';
+import { ActivityIndicator, Text, View } from 'react-native';
+import { theme, font } from '@/src/theme';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -24,8 +28,19 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerBackTitle: 'Back' }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="auth" options={{ headerShown: false }} />
+      <Stack.Screen name="sounds" options={{ headerShown: true }} />
     </Stack>
   );
+}
+
+function SessionGate() {
+  const { status } = useAuthState();
+  const segments = useSegments() as string[];
+  if (status === 'initializing') return <View style={{ flex: 1, backgroundColor: theme.colors.background, alignItems: 'center', justifyContent: 'center', gap: 12 }}><ActivityIndicator color={theme.colors.accent} /><Text style={{ color: theme.colors.secondary, fontFamily: font.medium }}>Preparing SoundGlyph…</Text></View>;
+  if (status === 'unauthenticated' && segments[0] !== 'auth') return <Redirect href={'/auth' as never} />;
+  if ((status === 'guest' || status === 'authenticated') && segments[0] === 'auth') return <Redirect href="/" />;
+  return <RootLayoutNav />;
 }
 
 export default function RootLayout() {
@@ -48,13 +63,15 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <AppStateProvider>
-            <GestureHandlerRootView style={{ flex: 1 }}>
-              <KeyboardProvider>
-                <RootLayoutNav />
-              </KeyboardProvider>
-            </GestureHandlerRootView>
-          </AppStateProvider>
+          <AuthStateProvider>
+            <AppStateProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <KeyboardProvider>
+                  <SessionGate />
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </AppStateProvider>
+          </AuthStateProvider>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>

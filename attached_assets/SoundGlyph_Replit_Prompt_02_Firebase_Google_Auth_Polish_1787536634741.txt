@@ -1,0 +1,386 @@
+SOUNDGLYPH — REPLIT PROMPT #02
+POLISH + FIREBASE AUTH + GOOGLE SIGN-IN + GUEST MODE
+
+ROLE
+Continue the EXISTING SoundGlyph Expo / React Native / TypeScript app.
+Do NOT rebuild from scratch.
+Preserve the approved UI and current architecture.
+Do NOT modify AI/BLE architecture unless required to fix a compile/runtime defect.
+Do NOT change GlyphMessage.
+Do NOT add unrelated features.
+
+CURRENT APP
+Screens:
+1. Home
+2. Live
+3. People
+4. Display
+5. Sounds
+6. Device
+
+Exactly five bottom tabs:
+- Home
+- Live
+- People
+- Display
+- Device
+
+Sounds remains a real screen but NOT a bottom tab.
+
+Existing architecture already includes:
+- shared AppState
+- AI adapter boundary
+- BLE transport boundary
+- messageDelivery boundary
+- centralized types/theme/components
+
+PRIMARY GOAL
+Complete these related areas:
+1. Fix ordinary low-risk UI/mobile issues.
+2. Add Firebase Authentication with Google Sign-In.
+3. Add Guest Mode and centralized auth/session routing.
+4. Validate the whole app after integration.
+
+Do NOT implement BLE or AI.
+
+==================================================
+TASK 1 — SIMPLE UI / MOBILE POLISH
+==================================================
+
+Audit and fix only clear, low-risk issues such as:
+- inconsistent spacing
+- clipped text
+- compact-phone layout
+- touch targets
+- accessibility labels
+- loading/disabled states
+- navigation glitches
+- keyboard avoidance
+- long person/device names
+- small TypeScript defects
+- safe warning cleanup
+- simple duplicated UI logic
+- empty/error states
+- obvious interaction bugs
+
+Preserve:
+- dark graphite UI
+- teal/cyan accent
+- calm assistive-tech look
+- current navigation
+- current AppState design
+
+Do NOT:
+- create a second state store
+- alter GlyphMessage
+- change AI adapter
+- change BLE transport
+- invent BLE UUID/GATT values
+- redesign the app
+
+==================================================
+TASK 2 — FIREBASE AUTH FOUNDATION
+==================================================
+
+Add Firebase ONLY for authentication in this milestone.
+
+Use an Expo-compatible Firebase approach after inspecting the current Expo SDK and project configuration.
+
+Create a clean Firebase service area, e.g.:
+src/services/firebase/config.ts
+src/services/firebase/auth.ts
+
+Use environment variables.
+Do NOT hard-code or invent credentials.
+Do NOT commit secrets.
+
+Add/update an example env file with placeholder names only.
+
+Firebase scope:
+
+YES:
+- Firebase Authentication
+- Google identity integration
+- auth state/session handling
+
+NO:
+- Firestore
+- Realtime Database
+- Cloud Functions
+- Storage
+- Analytics
+- Remote Config
+- push notifications
+- cloud conversation/audio sync
+
+==================================================
+TASK 3 — GOOGLE SIGN-IN
+==================================================
+
+Implement real Google Sign-In architecture for the EXISTING Expo project.
+
+Before selecting the integration:
+1. Inspect Expo SDK/version.
+2. Determine whether current development uses Expo Go or a development build.
+3. Choose the simplest supported approach that remains viable for native production.
+
+Target flow:
+
+Google OAuth
+  -> Google credential/token
+  -> Firebase Auth
+  -> SoundGlyph authenticated session
+
+Requirements:
+- no fake successful login
+- loading state
+- cancellation handling
+- OAuth errors
+- Firebase auth errors
+- missing-config state
+- successful sign-in path
+- sign-out
+- never log tokens
+
+If real login cannot be tested because Firebase/Google credentials are missing:
+- implement the integration correctly
+- clearly report configuration still required
+- do NOT claim success
+
+==================================================
+TASK 4 — GUEST MODE
+==================================================
+
+Add:
+"Continue without account"
+
+PRODUCT RULE:
+ACCOUNT MUST NOT BE REQUIRED TO USE SOUNDGLYPH.
+
+If internet/Firebase/Google auth is unavailable, or the user does not want an account, Guest Mode must still enter the existing local app.
+
+Prefer an explicit local guest-session state.
+Do not create a fake Firebase account unless technically necessary.
+Do not upload local audio/conversation/device data.
+
+==================================================
+TASK 5 — AUTH UI
+==================================================
+
+Add a minimal SoundGlyph auth entry screen consistent with the current design:
+
+- SoundGlyph branding
+- concise product line
+- Continue with Google
+- Continue without account
+
+Avoid:
+- marketing-heavy onboarding
+- stock images
+- unnecessary social providers
+- unnecessary email/password UI unless already required
+
+Expected routing:
+
+App launch
+  -> initialize auth/session
+  -> authenticated => Home
+  -> guest => Home
+  -> neither => Auth screen
+
+==================================================
+TASK 6 — CENTRALIZED AUTH/SESSION STATE
+==================================================
+
+Represent at least:
+- initializing
+- authenticated
+- guest
+- unauthenticated
+
+Requirements:
+- no auth-screen flicker during Firebase session restore
+- existing authenticated session returns to app
+- Guest Mode works across normal navigation
+- choose/document guest persistence across restart
+- sign-out returns to auth entry screen
+- architecture should allow guest -> Google sign-in later
+- do not duplicate auth logic across screens
+- do not mix auth state into BLE or AI services
+
+==================================================
+TASK 7 — ACCOUNT ACCESS
+==================================================
+
+Add a lightweight account section in an EXISTING appropriate screen, preferably Device.
+
+Authenticated user:
+- display name if available
+- email if available
+- account status
+- Sign out
+
+Guest:
+- Guest status
+- optional "Sign in with Google"
+
+Do NOT add another bottom tab.
+
+==================================================
+TASK 8 — SECURITY / PRIVACY
+==================================================
+
+Verify:
+- no tokens printed
+- no secrets committed
+- no invented Firebase credentials
+- no auth object dumps
+- no audio/conversation sent to Firebase
+- no cloud persistence
+- user-safe auth errors
+
+SoundGlyph remains local-first.
+
+==================================================
+TASK 9 — PRESERVE DOMAIN ARCHITECTURE
+==================================================
+
+Do NOT change this contract:
+
+type GlyphMessage = {
+  id: string;
+  text?: string;
+  icon?: string;
+  priority: "low" | "normal" | "high" | "critical";
+  durationMs: number;
+  confidence?: number;
+  timestamp: number;
+  target?: "display" | "alert";
+};
+
+Do NOT implement:
+- AI
+- YAMNet
+- speech recognition
+- microphone recording
+- camera AI
+- real BLE
+- BLE scanning
+- GATT
+- firmware protocol
+- cloud sync
+
+Keep aiAdapter, bleTransport, and messageDelivery as valid boundaries.
+
+==================================================
+TASK 10 — FIREBASE / GOOGLE SETUP DOCUMENT
+==================================================
+
+Create:
+FIREBASE_AUTH_SETUP.md
+
+Document exactly:
+1. Create/select Firebase project.
+2. Enable Firebase Authentication.
+3. Enable Google provider.
+4. Register required application/platform config.
+5. Configure required Google OAuth client IDs.
+6. Configure redirect URI / custom scheme if applicable.
+7. Environment variables needed.
+8. Restart/rebuild requirements.
+9. Whether Expo Go is enough or a development build is required.
+10. How to verify a real Google login.
+
+Do not include private secrets.
+
+==================================================
+TASK 11 — VALIDATION
+==================================================
+
+Inspect package.json first and run actual supported checks.
+
+At minimum where available:
+- TypeScript
+- lint if configured
+- Expo validation/doctor if appropriate
+- app boot
+- navigation validation
+
+Verify:
+1. Fresh unauthenticated launch -> Auth
+2. Continue without account -> Home
+3. Guest can navigate all six screens
+4. Existing mock interactions still work
+5. Auth restore path is valid
+6. Google button has loading/error/cancel handling
+7. Sign out -> Auth
+8. Exactly five bottom tabs remain
+9. Sounds remains outside bottom tabs
+10. Home/Device shared state still agrees
+11. Live simulation works
+12. People controls work
+13. Display preview works
+14. Sound toggles work
+
+Do not claim real Google login succeeded unless it actually did.
+
+==================================================
+ACCEPTANCE CRITERIA
+==================================================
+
+[ ] Existing UI preserved
+[ ] Six screens remain
+[ ] Exactly five bottom tabs remain
+[ ] Low-risk UI bugs fixed
+[ ] Firebase Auth foundation exists
+[ ] No Firestore/database/cloud sync
+[ ] Google Sign-In integration exists
+[ ] No fake login
+[ ] Guest Mode exists
+[ ] Account is optional
+[ ] Auth/session centralized
+[ ] Startup loading prevents flicker
+[ ] Sign-out works logically
+[ ] Account state visible
+[ ] Firebase config uses environment variables
+[ ] No secrets/tokens logged
+[ ] AI/BLE architecture untouched
+[ ] GlyphMessage unchanged
+[ ] Existing app features still work
+[ ] TypeScript passes
+[ ] Validation results reported truthfully
+[ ] FIREBASE_AUTH_SETUP.md created
+
+==================================================
+FINAL REPORT
+==================================================
+
+Report:
+1. UI/mobile issues found and fixed.
+2. Files changed.
+3. Files added.
+4. Packages added/removed.
+5. Firebase architecture.
+6. Google Sign-In implementation approach.
+7. Whether Expo Go or a development build is required and why.
+8. Auth/session architecture.
+9. Guest Mode behavior.
+10. Session persistence behavior.
+11. Account UI location.
+12. Environment variables required.
+13. Exact Firebase Console steps still required.
+14. Exact Google OAuth steps still required.
+15. Exact commands run.
+16. Exact TypeScript result.
+17. Exact lint result.
+18. Exact Expo/runtime result.
+19. REAL Google login tested successfully: YES/NO
+20. If NO, exactly what remains missing.
+21. Known issues.
+22. Recommended next milestone.
+
+End with:
+READY FOR CODEX/CLAUDE REVIEW: YES/NO
+
+Do NOT begin BLE, AI, database, or unrelated work.
+STOP.
